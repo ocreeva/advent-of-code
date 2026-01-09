@@ -13,8 +13,7 @@ namespace Moyba.AdventOfCode.Year2016
         public async IAsyncEnumerable<string?> ComputeAsync()
         {
             var validTriangles = _values
-                .Where(_IsValidTriangle)
-                .Count();
+                .Count(_IsValidTriangle);
 
             yield return $"{validTriangles}";
 
