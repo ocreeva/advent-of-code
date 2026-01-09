@@ -1,56 +1,43 @@
 namespace Moyba.AdventOfCode.Year2016
 {
-    using Coord = (int x, int y);
-    using Instruction = (char turn, int distance);
+    using Moyba.AdventOfCode.Utility;
+    using Instruction = (char direction, int distance);
 
     public class Day1(string[] data) : IPuzzle
     {
-        private static readonly IDictionary<char, Func<Coord, Coord>> _TurnLookup = new Dictionary<char, Func<Coord, Coord>>
-        {
-            { 'L', _ => (-_.y, _.x) },
-            { 'R', _ => (_.y, -_.x) },
-        };
-
         private readonly Instruction[] _instructions = data
             .Single()
             .Split(", ")
             .Select<string, Instruction>(_ => (_[0], Int32.Parse(_[1..])))
             .ToArray();
 
-
         [PartOne("307")]
         [PartTwo("165")]
         public async IAsyncEnumerable<string> ComputeAsync()
         {
-            Coord position = (0, 0);
-            Coord duplicate = (0, 0);
+            var position = Coordinate.Zero;
+            var duplicate = Coordinate.Zero;
             bool foundDuplicate = false;
 
-            var visited = new HashSet<Coord>();
-            Coord direction = (0, 1);
+            var visited = new HashSet<Coordinate>();
+            var facing = Coordinate.North;
 
-            foreach ((var turn, var distance) in _instructions)
+            foreach ((var direction, var distance) in _instructions)
             {
-                direction = _TurnLookup[turn](direction);
+                facing = _Turn(direction, facing);
 
                 var step = 0;
-                if (!foundDuplicate)
+                while (step++ < distance)
                 {
-                    while (step++ < distance)
+                    position += facing;
+                    if (!foundDuplicate && visited.Contains(position))
                     {
-                        position = (position.x + direction.x, position.y + direction.y);
-                        if (visited.Contains(position))
-                        {
-                            foundDuplicate = true;
-                            duplicate = position;
-                            break;
-                        }
-
-                        visited.Add(position);
+                        foundDuplicate = true;
+                        duplicate = position;
                     }
-                }
 
-                while (step++ < distance) position = (position.x + direction.x, position.y + direction.y);
+                    visited.Add(position);
+                }
             }
 
             yield return $"{Math.Abs(position.x) + Math.Abs(position.y)}";
@@ -59,5 +46,13 @@ namespace Moyba.AdventOfCode.Year2016
 
             await Task.CompletedTask;
         }
+
+        private static Coordinate _Turn(char direction, Coordinate facing)
+        => direction switch
+        {
+            'L' => facing.Left,
+            'R' => facing.Right,
+            _ => throw new Exception($"Unhandled direction: {direction}")
+        };
     }
 }

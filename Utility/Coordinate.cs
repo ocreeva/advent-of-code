@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 
 namespace Moyba.AdventOfCode.Utility
 {
-    public struct Coordinate
+    public struct Coordinate : IEquatable<Coordinate>
     {
         private static readonly Coordinate
             _North = new Coordinate(0, -1),
@@ -45,6 +45,9 @@ namespace Moyba.AdventOfCode.Utility
         public static Coordinate West => _West;
         public static Coordinate Zero => _Zero;
 
+        public Coordinate Left => new Coordinate(this.y, -this.x, this.z);
+        public Coordinate Right => new Coordinate(-this.y, this.x, this.z);
+
         public IEnumerable<Coordinate> Adjacent => this == Zero ? _Adjacent : _Adjacent.Select(_SumWithThis);
         public IEnumerable<Coordinate> Orthogonal => this == Zero ? _Orthogonal : _Orthogonal.Select(_SumWithThis);
 
@@ -62,6 +65,8 @@ namespace Moyba.AdventOfCode.Utility
 
         public override bool Equals([NotNullWhen(true)] object? obj)
             => obj is Coordinate c && this == c;
+        public bool Equals(Coordinate c)
+            => this == c;
 
         public override int GetHashCode()
             => HashCode.Combine(this.x, this.y, this.z);
